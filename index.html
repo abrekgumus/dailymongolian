@@ -175,8 +175,10 @@
         .score-correct { color: var(--correct); }
         .score-wrong { color: var(--wrong); }
         
-        .quiz-question { font-size: 1.5rem; margin: 1rem 0; color: var(--text-main); }
-        .quiz-word { color: var(--primary); font-weight: 800; font-size: 1.8rem;}
+        .quiz-question { font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; letter-spacing: 1px;}
+        .quiz-word-box { margin: 1.5rem 0; }
+        .quiz-word { color: var(--primary); font-weight: 800; font-size: 2.5rem; line-height: 1.2; }
+        .quiz-pron { font-family: 'Consolas', monospace; color: var(--danger); font-size: 1.2rem; background: rgba(0,0,0,0.03); padding: 4px 12px; border-radius: 6px; display: inline-block; margin-top: 0.5rem; }
 
         .quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
         .quiz-btn {
@@ -315,7 +317,12 @@
         </div>
         
         <div class="label" style="justify-content: center;">Knowledge Check</div>
-        <div class="quiz-question">What does "<span class="quiz-word" id="quiz-question"></span>" mean?</div>
+        <div class="quiz-question">What does this word mean?</div>
+        
+        <div class="quiz-word-box">
+            <div class="quiz-word" id="quiz-question"></div>
+            <div class="quiz-pron" id="quiz-pronunciation"></div>
+        </div>
         
         <div class="quiz-grid" id="quiz-options"></div>
         <div id="quiz-feedback" style="margin-top:1.5rem; font-weight:800; min-height:1.5em; color:var(--text-main);"></div>
@@ -413,7 +420,7 @@
             {mn:"Гар цайлгах", p:"Gar tsailgakh", en:"To give a small gift or tip to show appreciation. (Lit: To make hands white)"},
             {mn:"Нүүр хагарах", p:"Nüür khagarakh", en:"To become bold or lose shyness. (Lit: Face breaking)"},
             {mn:"Элэг хөших", p:"Eleg khöshikh", en:"To laugh incredibly hard. (Lit: Liver stiffening)"},
-            {mn:"Зүрх үхэх", p:"Zürkh ükhekh", en:"To lose hope or courage completely. (Lit: Heart dying)"},
+            {mn:"Зүрх үхэх", p:"Zürkh үkhekh", en:"To lose hope or courage completely. (Lit: Heart dying)"},
             {mn:"Шүд зуух", p:"Shüd zuukh", en:"To endure hardship with patience. (Lit: To bite teeth)"},
             {mn:"Яс махандаа тулсан", p:"Yas makhandaa tulsan", en:"Extremely exhausted or feeling pain deeply. (Lit: Reaching bone and meat)"},
             {mn:"Тэнгэрт тулсан", p:"Tengert tulsan", en:"Exorbitantly high (usually price or ego). (Lit: Touching the sky)"},
@@ -704,7 +711,8 @@
     function setupQuiz() {
         const container = document.getElementById('quiz-options');
         const feedback = document.getElementById('quiz-feedback');
-        const question = document.getElementById('quiz-question');
+        const questionText = document.getElementById('quiz-question');
+        const questionPron = document.getElementById('quiz-pronunciation');
         const nextBtn = document.getElementById('next-btn');
         
         container.innerHTML = '';
@@ -713,7 +721,10 @@
 
         const randomIndex = Math.floor(Math.random() * DB.words.length);
         const correctWord = DB.words[randomIndex];
-        question.textContent = correctWord.mn;
+        
+        // Update both Cyrillic text and Latin pronunciation
+        questionText.textContent = correctWord.mn;
+        questionPron.textContent = `/${correctWord.p}/`;
 
         let options = [correctWord];
         let safety = 0;
