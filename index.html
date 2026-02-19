@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mongolian Grand Archive</title>
+    <style>
+        :root {
+            /* Mongolian Flag Colors */
+            --primary: #0066B3; /* Sky Blue */
+            --primary-dark: #004d88;
+            --accent: #FFD900; /* Soyombo Gold */
+            --danger: #DA2032; /* Red */
+            
+            /* Light Theme */
+            --bg: #f4f7fa;
+            --paper: #ffffff;
+            --text-main: #1f2937;
+            --text-light: #6b7280;
+            --shadow: rgba(0,0,0,0.1);
+            --correct: #10b981;
+            --wrong: #ef4444;
+            --pattern-opacity: 0.05;
+        }
+
+        [data-theme="dark"] {
+            /* Dark Theme Overrides */
+            --primary: #3b82f6; 
+            --primary-dark: #1e3a8a;
+            --accent: #fbbf24;
+            --danger: #f87171;
+            --bg: #0f172a; 
+            --paper: #1e293b;
+            --text-main: #f3f4f6;
+            --text-light: #9ca3af;
+            --shadow: rgba(0,0,0,0.5);
+            --pattern-opacity: 0.1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: var(--bg);
+            /* Mongolian Endless Knot (Ulzii) inspired pattern */
+            background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 0l20 20-20 20L0 20z' fill='%23888' fill-opacity='0.05' fill-rule='evenodd'/%3E%3C/svg%3E");
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 2rem 1rem 5rem;
+            text-align: center;
+            position: relative;
+            box-shadow: 0 4px 20px var(--shadow);
+            border-bottom: 5px solid var(--danger);
+        }
+
+        /* Dark Mode Toggle */
+        .theme-switch-wrapper {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            z-index: 10;
+        }
+        .theme-switch { display: inline-block; height: 34px; position: relative; width: 60px; }
+        .theme-switch input { display: none; }
+        .slider { background-color: rgba(255,255,255,0.3); bottom: 0; cursor: pointer; left: 0; position: absolute; right: 0; top: 0; transition: .4s; border-radius: 34px; }
+        .slider:before { background-color: white; bottom: 4px; content: ""; height: 26px; left: 4px; position: absolute; transition: .4s; width: 26px; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--danger); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        /* Soyombo Logo (SVG) */
+        .symbol-wrapper {
+            width: 60px;
+            height: 100px;
+            margin: 0 auto 1rem;
+            fill: var(--accent);
+            filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+        }
+
+        header h1 { margin: 0; font-size: 2.8rem; font-weight: 800; letter-spacing: -1px; text-transform: uppercase;}
+        header p { font-size: 1.1rem; opacity: 0.9; margin-top: 0.5rem; font-style: italic; }
+
+        /* Controls */
+        .controls-bar {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        .control-item {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(5px);
+            padding: 0.75rem 1.2rem;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            border: 1px solid rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .control-item:hover { background: rgba(255,255,255,0.25); }
+
+        /* --- CONTAINER --- */
+        .container {
+            max-width: 1100px;
+            margin: -40px auto 0;
+            padding: 0 1.5rem 4rem;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 2rem;
+            z-index: 5;
+            position: relative;
+        }
+
+        .card {
+            background: var(--paper);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 10px 30px var(--shadow);
+            transition: transform 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border-top: 5px solid transparent;
+        }
+        .card:hover { transform: translateY(-5px); }
+
+        .label {
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+            color: var(--text-light);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .label::before { content: ''; display: block; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+        .mongolian-text { font-size: 2.2rem; font-weight: 800; line-height: 1.2; margin: 0 0 0.5rem 0; color: var(--primary); }
+        .pronunciation { font-family: 'Consolas', monospace; color: var(--danger); font-size: 0.95rem; margin-bottom: 1rem; background: rgba(0,0,0,0.03); padding: 3px 8px; border-radius: 4px; display: inline-block; }
+        .meaning { font-size: 1.15rem; line-height: 1.6; margin-top: auto; border-left: 4px solid var(--accent); padding-left: 1rem; color: var(--text-main); }
+
+        .card-special { grid-column: span 12; border-top-color: var(--accent); }
+        .card-special .label { color: var(--accent); }
+        .card-word { grid-column: span 6; border-top-color: var(--primary); }
+        .card-word .label { color: var(--primary); }
+        .card-idiom { grid-column: span 6; border-top-color: var(--danger); }
+        .card-idiom .label { color: var(--danger); }
+        .card-proverb { grid-column: span 12; border-top-color: #8b5cf6; }
+        .card-proverb .label { color: #8b5cf6; }
+
+        /* --- QUIZ --- */
+        .quiz-container {
+            grid-column: span 12;
+            background: var(--paper);
+            padding: 2.5rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 10px var(--shadow);
+            margin-top: 1rem;
+        }
+        .score-board { display: flex; justify-content: center; gap: 2rem; margin-bottom: 1.5rem; font-weight: bold; font-size: 1.2rem; }
+        .score-correct { color: var(--correct); }
+        .score-wrong { color: var(--wrong); }
+        
+        .quiz-question { font-size: 1.5rem; margin: 1rem 0; color: var(--text-main); }
+        .quiz-word { color: var(--primary); font-weight: 800; font-size: 1.8rem;}
+
+        .quiz-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .quiz-btn {
+            background: var(--bg); border: 2px solid rgba(0,0,0,0.1); padding: 1.2rem; border-radius: 12px;
+            font-size: 1.05rem; font-weight: 600; color: var(--text-main); cursor: pointer; transition: all 0.2s;
+        }
+        .quiz-btn:hover:not([disabled]) { border-color: var(--primary); }
+        .quiz-btn.correct { background: rgba(16, 185, 129, 0.1); border-color: var(--correct); color: var(--correct); }
+        .quiz-btn.wrong { background: rgba(239, 68, 68, 0.1); border-color: var(--wrong); color: var(--wrong); opacity: 0.6; }
+
+        .next-btn {
+            margin-top: 2rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: none; /* Hidden initially */
+            transition: background 0.2s;
+        }
+        .next-btn:hover { background: var(--primary-dark); }
+
+        /* --- CALENDAR MODAL --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.6);
+            display: none; justify-content: center; align-items: center;
+            z-index: 1000; backdrop-filter: blur(3px);
+        }
+        .modal {
+            background: var(--paper);
+            padding: 2rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+        .modal h3 { margin-top: 0; color: var(--text-main); }
+        
+        .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; font-weight: bold;}
+        .cal-nav { background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--primary); }
+        
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+        .cal-day-name { font-size: 0.8rem; color: var(--text-light); font-weight: bold; padding-bottom: 5px; }
+        .cal-cell {
+            padding: 10px 0; border-radius: 8px; font-size: 0.9rem; cursor: pointer;
+            color: var(--text-main); background: var(--bg); transition: 0.2s;
+        }
+        .cal-cell:hover:not(.empty) { background: rgba(0,102,179,0.2); }
+        .cal-cell.empty { background: transparent; cursor: default; }
+        
+        /* Activity Highlight */
+        .cal-cell.active-day { background: var(--correct); color: white; font-weight: bold; }
+        .cal-cell.selected-day { border: 2px solid var(--primary); transform: scale(1.1); }
+        
+        .close-modal {
+            margin-top: 1.5rem; background: var(--bg); border: none; padding: 0.5rem 1.5rem;
+            border-radius: 8px; cursor: pointer; color: var(--text-main); font-weight: bold;
+        }
+
+        @media (max-width: 768px) {
+            .card-word, .card-idiom { grid-column: span 12; }
+            header h1 { font-size: 2rem; }
+            .controls-bar { flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="theme-switch-wrapper">
+        <label class="theme-switch" for="checkbox" title="Toggle Dark Mode">
+            <input type="checkbox" id="checkbox" />
+            <div class="slider"></div>
+        </label>
+    </div>
+
+    <svg class="symbol-wrapper" viewBox="0 0 100 200" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 10 L65 30 L35 30 Z" /> <circle cx="50" cy="45" r="10" /> <path d="M40 65 Q50 75 60 65 Q50 55 40 65" /> <rect x="35" y="75" width="30" height="5" /> <rect x="25" y="85" width="50" height="5" /> <circle cx="50" cy="110" r="15" fill="none" stroke="currentColor" stroke-width="4"/>
+        <path d="M50 95 A 15 15 0 0 1 50 125 A 7.5 7.5 0 0 0 50 110 A 7.5 7.5 0 0 1 50 95" />
+        <rect x="25" y="135" width="50" height="5" /> <rect x="35" y="145" width="30" height="5" /> <rect x="15" y="75" width="5" height="75" />
+        <rect x="80" y="75" width="5" height="75" />
+    </svg>
+
+    <h1>Mongolian Archive</h1>
+    <p>Daily Words, Idioms & Proverbs</p>
+
+    <div class="controls-bar">
+        <div class="control-item" id="open-calendar-btn" title="View Activity Calendar">
+            <span>📅</span> <span id="current-date-display">Today</span>
+        </div>
+        <div class="control-item" title="Current Streak">
+            <span>🔥</span> <span id="streak-count">0</span> Day Streak
+        </div>
+    </div>
+</header>
+
+<div class="container">
+    
+    <div class="card card-special">
+        <div class="label">Cultural Feature of the Month</div>
+        <h2 class="mongolian-text" id="special-mn">...</h2>
+        <div class="pronunciation" id="special-pron">...</div>
+        <div class="meaning" id="special-en">...</div>
+    </div>
+
+    <div class="card card-word">
+        <div class="label">Word of the Day</div>
+        <h2 class="mongolian-text" id="word-mn">...</h2>
+        <div class="pronunciation" id="word-pron">...</div>
+        <div class="meaning" id="word-en">...</div>
+    </div>
+
+    <div class="card card-idiom">
+        <div class="label">Idiom of the Day</div>
+        <h2 class="mongolian-text" id="idiom-mn">...</h2>
+        <div class="pronunciation" id="idiom-pron">...</div>
+        <div class="meaning" id="idiom-en">...</div>
+    </div>
+
+    <div class="card card-proverb">
+        <div class="label">Proverb of the Day</div>
+        <h2 class="mongolian-text" id="proverb-mn">...</h2>
+        <div class="pronunciation" id="proverb-pron">...</div>
+        <div class="meaning" id="proverb-en">...</div>
+    </div>
+
+    <div class="quiz-container">
+        <div class="score-board">
+            <div class="score-correct">✔ <span id="score-correct">0</span></div>
+            <div class="score-wrong">✖ <span id="score-wrong">0</span></div>
+        </div>
+        
+        <div class="label" style="justify-content: center;">Knowledge Check</div>
+        <div class="quiz-question">What does "<span class="quiz-word" id="quiz-question"></span>" mean?</div>
+        
+        <div class="quiz-grid" id="quiz-options"></div>
+        <div id="quiz-feedback" style="margin-top:1.5rem; font-weight:800; min-height:1.5em; color:var(--text-main);"></div>
+        
+        <button class="next-btn" id="next-btn" onclick="setupQuiz()">Next Question ➔</button>
+    </div>
+
+</div>
+
+<div class="modal-overlay" id="calendar-modal">
+    <div class="modal">
+        <h3>Activity Calendar</h3>
+        <div class="cal-header">
+            <button class="cal-nav" id="cal-prev">❮</button>
+            <span id="cal-month-year">...</span>
+            <button class="cal-nav" id="cal-next">❯</button>
+        </div>
+        <div class="cal-grid" id="cal-grid">
+            </div>
+        <div style="font-size:0.75rem; margin-top:10px; color:var(--text-light);">
+            <span style="display:inline-block; width:10px; height:10px; background:var(--correct); border-radius:2px;"></span> = Practiced
+        </div>
+        <button class="close-modal" id="close-calendar-btn">Close</button>
+    </div>
+</div>
+
+<script>
+    /* ----------------------------------------------------------------
+       DATABASE (MONGOLIAN - ENGLISH)
+    ---------------------------------------------------------------- */
+    const DB = {
+        words: [
+            {mn:"Сайн байна уу", p:"Sain baina uu", en:"Hello / How are you?"},
+            {mn:"Баярлалаа", p:"Bayarlalaa", en:"Thank you"},
+            {mn:"Уучлаарай", p:"Uuchlaarai", en:"Excuse me / Sorry"},
+            {mn:"Тийм", p:"Tiim", en:"Yes"},
+            {mn:"Үгүй", p:"Ügüi", en:"No"},
+            {mn:"Гэр", p:"Ger", en:"Home / Yurt"},
+            {mn:"Ус", p:"Us", en:"Water"},
+            {mn:"Сүү", p:"Süü", en:"Milk"},
+            {mn:"Талх", p:"Talkh", en:"Bread"},
+            {mn:"Мах", p:"Makh", en:"Meat"},
+            {mn:"Морь", p:"Mori", en:"Horse"},
+            {mn:"Нохой", p:"Nokhoi", en:"Dog"},
+            {mn:"Тэмээ", p:"Temee", en:"Camel"},
+            {mn:"Мал", p:"Mal", en:"Livestock / Animals"},
+            {mn:"Хүн", p:"Khün", en:"Person / Human"},
+            {mn:"Ээж", p:"Eej", en:"Mother"},
+            {mn:"Аав", p:"Aav", en:"Father"},
+            {mn:"Тэнгэр", p:"Tenger", en:"Sky / Heaven"},
+            {mn:"Нар", p:"Nar", en:"Sun"},
+            {mn:"Сар", p:"Sar", en:"Moon / Month"},
+            {mn:"Уул", p:"Uul", en:"Mountain"},
+            {mn:"Гол", p:"Gol", en:"River"},
+            {mn:"Зам", p:"Zam", en:"Road / Way"},
+            {mn:"Салхи", p:"Salkhi", en:"Wind"},
+            {mn:"Цас", p:"Tsas", en:"Snow"},
+            {mn:"Бороо", p:"Boroo", en:"Rain"},
+            {mn:"Өдөр", p:"Ödör", en:"Day"},
+            {mn:"Шөнө", p:"Shönö", en:"Night"},
+            {mn:"Өнөөдөр", p:"Önöödör", en:"Today"},
+            {mn:"Маргааш", p:"Margaash", en:"Tomorrow"},
+            {mn:"Цаг", p:"Tsag", en:"Time / Hour"},
+            {mn:"Сайн", p:"Sain", en:"Good"},
+            {mn:"Муу", p:"Muu", en:"Bad"},
+            {mn:"Том", p:"Tom", en:"Big"},
+            {mn:"Жижиг", p:"Jijig", en:"Small"},
+            {mn:"Халуун", p:"Khaluun", en:"Hot"},
+            {mn:"Хүйтэн", p:"Khüiten", en:"Cold"},
+            {mn:"Улаан", p:"Ulaan", en:"Red"},
+            {mn:"Хөх", p:"Khökh", en:"Blue"},
+            {mn:"Цагаан", p:"Tsagaan", en:"White"},
+            {mn:"Явах", p:"Yavakh", en:"To go"},
+            {mn:"Ирэх", p:"Irekh", en:"To come"},
+            {mn:"Идэх", p:"Idekh", en:"To eat"},
+            {mn:"Уух", p:"Uukh", en:"To drink"},
+            {mn:"Унтах", p:"Untakh", en:"To sleep"},
+            {mn:"Харах", p:"Kharakh", en:"To see / look"},
+            {mn:"Сонсох", p:"Sonsokh", en:"To hear / listen"},
+            {mn:"Хийх", p:"Khiikh", en:"To do / make"},
+            {mn:"Мэдэх", p:"Medekh", en:"To know"},
+            {mn:"Сургууль", p:"Surguuli", en:"School"},
+            {mn:"Ном", p:"Nom", en:"Book"},
+            {mn:"Мөнгө", p:"Möngö", en:"Money / Silver"},
+            {mn:"Найз", p:"Naiz", en:"Friend"},
+            {mn:"Хайр", p:"Khair", en:"Love"}
+        ],
+        idioms: [
+            {mn:"Чихэн дээр цэцэг ургах", p:"Chikhen deer tsetseg urgakh", en:"To be flattered or delighted by what one hears. (Lit: Flowers growing on ears)"},
+            {mn:"Нүдэн дээр", p:"Nüden deer", en:"Right in front of someone, in plain sight. (Lit: On the eyes)"},
+            {mn:"Санаа алдах", p:"Sanaa aldakh", en:"To sigh out of relief or sadness. (Lit: To lose thought)"},
+            {mn:"Мориноос унах", p:"Morinoos unakh", en:"To fail at a task. (Lit: To fall from a horse)"},
+            {mn:"Хөл хөнгөн", p:"Khöl khöngön", en:"To be quick and agile, often used for pregnant women having an easy time. (Lit: Light feet)"},
+            {mn:"Ам алдах", p:"Am aldakh", en:"To accidentally reveal a secret or say something inappropriate. (Lit: To lose mouth)"},
+            {mn:"Гар цайлгах", p:"Gar tsailgakh", en:"To give a small gift or tip to show appreciation. (Lit: To make hands white)"},
+            {mn:"Нүүр хагарах", p:"Nüür khagarakh", en:"To become bold or lose shyness. (Lit: Face breaking)"},
+            {mn:"Элэг хөших", p:"Eleg khöshikh", en:"To laugh incredibly hard. (Lit: Liver stiffening)"},
+            {mn:"Зүрх үхэх", p:"Zürkh ükhekh", en:"To lose hope or courage completely. (Lit: Heart dying)"},
+            {mn:"Шүд зуух", p:"Shüd zuukh", en:"To endure hardship with patience. (Lit: To bite teeth)"},
+            {mn:"Яс махандаа тулсан", p:"Yas makhandaa tulsan", en:"Extremely exhausted or feeling pain deeply. (Lit: Reaching bone and meat)"},
+            {mn:"Тэнгэрт тулсан", p:"Tengert tulsan", en:"Exorbitantly high (usually price or ego). (Lit: Touching the sky)"},
+            {mn:"Салхи оруулах", p:"Salkhi oruulakh", en:"To get some fresh air or take a break outside. (Lit: To let wind enter)"},
+            {mn:"Нохойн битүү туурай", p:"Nokhoin bitüü tuurai", en:"Something completely impossible. (Lit: Dog's solid hooves)"}
+        ],
+        proverbs: [
+            {mn:"Аавын бийд хүн тань, агтын бийд газар тань", p:"Aavyn biid khün tan', agtyn biid gazar tan'", en:"Make connections while your father is alive, explore while your horse is strong. (Lit: While father is, know people; while gelding is, know land)"},
+            {mn:"Зан нь эвдэрхийгээр заяа нь эвдэр", p:"Zan n' evderkhiigeer zaya n' evder", en:"Better a broken destiny than a broken character. (Lit: Break destiny rather than breaking character)"},
+            {mn:"Эрт босвол нэгийг үзнэ, орой унтвал нэгийг дуулна", p:"Ert bosvol negiig üzne, oroi untval negiig duulna", en:"Hard work brings knowledge and opportunity. (Lit: If you rise early you see one thing, if you sleep late you hear one thing)"},
+            {mn:"Олон хавар нэгэндээ", p:"Olon khavar negendee", en:"You can't get away with bad deeds forever. (Lit: Many springs end in one)"},
+            {mn:"Эзнээ хичээвэл заяа хичээнэ", p:"Eznee khicheevel zaya khicheene", en:"God helps those who help themselves. (Lit: If the owner tries, destiny tries)"},
+            {mn:"Айвал бүү хий, хийвэл бүү ай", p:"Aival büü khii, khiivel büü ai", en:"If you fear, don't do it; if you do it, don't fear."},
+            {mn:"Ус уусан худагтаа нулимдаггүй", p:"Us uusan khudagtaa nulimdagqüi", en:"Don't bite the hand that feeds you. (Lit: Don't spit in the well you drank from)"},
+            {mn:"Хүн ахтай, дээл захтай", p:"Khün akhtai, deel zakhtai", en:"Respect for elders and structure is essential. (Lit: A person has an elder, a coat has a collar)"},
+            {mn:"Хоосон сав дуу ихтэй", p:"Khooson sav duu ikhtei", en:"Empty vessels make the most noise."},
+            {mn:"Гавшаад газар хороохгүй", p:"Gavshaad gazar khorookhqüi", en:"Haste makes waste. (Lit: Rushing doesn't shorten the land)"},
+            {mn:"Сайныг дагавал сарны гэрэл, мууг дагавал могойн хор", p:"Sainyig dagaval sarny gerel, muug dagaval mogoin khor", en:"You are influenced by your company. (Lit: Follow the good, moonlight; follow the bad, snake venom)"},
+            {mn:"Өөрийн толгой дээрх бухлыг харахгүй байж, хүний толгой дээрх өвсийг харах", p:"Ööriin tolgoi deerkh bukhlyig kharakhqüi baij...", en:"Hypocrisy. (Lit: Not seeing the haystack on one's own head, but seeing the grass on another's)"},
+            {mn:"Үнэнээр явбал үхэр тэргээр туулай гүйцнэ", p:"Üneneer yavbal ükher tergeer tuulai güitsne", en:"Honesty slowly but surely wins. (Lit: If you go with truth, you'll catch a rabbit with an ox cart)"},
+            {mn:"Мэддэгт мэргэн цоохор, мэддэггүйд эрээн цоохор", p:"Meddegt mergen tsookhor...", en:"Knowledge makes things clear. (Lit: To the knowing it is clear text, to the unknowing it is just spots)"},
+            {mn:"Дусал дуслаар далай болно", p:"Dusal duslaar dalai bolno", en:"Every little bit helps. (Lit: Drop by drop becomes an ocean)"}
+        ],
+        specials: [
+            {mn:"Айраг", p:"Airag", en:"Fermented mare's milk, a traditional and slightly alcoholic summer beverage."},
+            {mn:"Хадаг", p:"Khadag", en:"A blue ceremonial silk scarf given as a sign of deep respect and blessing."},
+            {mn:"Наадам", p:"Naadam", en:"The traditional summer festival featuring wrestling, horse racing, and archery."},
+            {mn:"Морин хуур", p:"Morin Khuur", en:"The 'Horsehead fiddle', the iconic traditional Mongolian bowed stringed instrument."},
+            {mn:"Уурга", p:"Uurga", en:"A long wooden pole with a lasso at the end, used by nomads to catch horses."},
+            {mn:"Дээл", p:"Deel", en:"The traditional Mongolian long tunic or coat worn by both men and women."},
+            {mn:"Хуушуур", p:"Khuushuur", en:"A popular deep-fried meat pastry, especially consumed during Naadam."},
+            {mn:"Бууз", p:"Buuz", en:"Steamed meat dumplings, the essential dish for the Lunar New Year."},
+            {mn:"Цагаан сар", p:"Tsagaan Sar", en:"The Mongolian Lunar New Year. (Lit: White Moon)"},
+            {mn:"Овоо", p:"Ovoo", en:"A sacred stone heap or shamanic shrine found on mountain passes."},
+            {mn:"Зуд", p:"Zud", en:"A severe winter disaster that causes mass starvation of livestock."},
+            {mn:"Тооно", p:"Toono", en:"The circular wooden crown/roof opening of a traditional Ger (Yurt)."}
+        ]
+    };
+
+    /* ----------------------------------------------------------------
+       APP LOGIC & STATE
+    ---------------------------------------------------------------- */
+    
+    const THEME_KEY = 'mn_theme';
+    const STREAK_KEY = 'mn_streak_count';
+    const ACTIVE_DATES_KEY = 'mn_active_dates';
+    const STATS_KEY = 'mn_daily_stats';
+
+    let currentViewDate = new Date();
+    let calDisplayDate = new Date(); // Used for calendar navigation
+
+    function initApp() {
+        initTheme();
+        loadStreak();
+        loadDailyStats();
+        
+        // Initial Render
+        renderContent();
+        setupQuiz();
+
+        // Setup Calendar Listeners
+        document.getElementById('open-calendar-btn').addEventListener('click', openCalendar);
+        document.getElementById('close-calendar-btn').addEventListener('click', closeCalendar);
+        document.getElementById('cal-prev').addEventListener('click', () => changeCalMonth(-1));
+        document.getElementById('cal-next').addEventListener('click', () => changeCalMonth(1));
+    }
+
+    function initTheme() {
+        const toggle = document.getElementById('checkbox');
+        if (localStorage.getItem(THEME_KEY) === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+            toggle.checked = true;
+        }
+        toggle.addEventListener('change', (e) => {
+            const theme = e.target.checked ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem(THEME_KEY, theme);
+        });
+    }
+
+    function getDayOfYear(dateObj) {
+        const start = new Date(dateObj.getFullYear(), 0, 0);
+        return Math.floor((dateObj - start) / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDateForDisplay(dateObj) {
+        const today = new Date();
+        if(dateObj.toDateString() === today.toDateString()) return "Today";
+        return dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function renderContent() {
+        document.getElementById('current-date-display').textContent = formatDateForDisplay(currentViewDate);
+
+        const dayOfYear = getDayOfYear(currentViewDate);
+        const year = currentViewDate.getFullYear();
+        const month = currentViewDate.getMonth();
+
+        // Rotation Logic
+        const wIdx = (dayOfYear + year) % DB.words.length;
+        const iIdx = (dayOfYear + 15) % DB.idioms.length;
+        const pIdx = (dayOfYear + 30) % DB.proverbs.length;
+        const sIdx = ((year * 12) + month) % DB.specials.length;
+
+        updateCard('word', DB.words[wIdx]);
+        updateCard('idiom', DB.idioms[iIdx]);
+        updateCard('proverb', DB.proverbs[pIdx]);
+        updateCard('special', DB.specials[sIdx]);
+    }
+
+    function updateCard(type, data) {
+        document.getElementById(`${type}-mn`).textContent = data.mn;
+        document.getElementById(`${type}-en`).textContent = data.en;
+        if(data.p) document.getElementById(`${type}-pron`).textContent = `/${data.p}/`;
+    }
+
+    /* ----------------------------------------------------------------
+       STREAK & CALENDAR LOGIC
+    ---------------------------------------------------------------- */
+
+    function getActiveDates() {
+        return JSON.parse(localStorage.getItem(ACTIVE_DATES_KEY)) || [];
+    }
+
+    function recordActivity() {
+        const todayStr = new Date().toISOString().split("T")[0]; // YYYY-MM-DD
+        let dates = getActiveDates();
+        
+        if (!dates.includes(todayStr)) {
+            dates.push(todayStr);
+            localStorage.setItem(ACTIVE_DATES_KEY, JSON.stringify(dates));
+            recalculateStreak(dates);
+        }
+    }
+
+    function recalculateStreak(dates) {
+        if(dates.length === 0) return 0;
+        
+        // Sort descending
+        dates.sort((a,b) => new Date(b) - new Date(a));
+        
+        let streak = 0;
+        let checkDate = new Date();
+        // Reset time to midnight for accurate day difference
+        checkDate.setHours(0,0,0,0);
+
+        const todayStr = checkDate.toISOString().split("T")[0];
+        
+        // If they haven't practiced today OR yesterday, streak is broken.
+        // Let's check yesterday.
+        let yesterday = new Date(checkDate);
+        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterdayStr = yesterday.toISOString().split("T")[0];
+
+        if(!dates.includes(todayStr) && !dates.includes(yesterdayStr)) {
+            streak = 0;
+        } else {
+            // Count backwards
+            let curr = new Date(dates.includes(todayStr) ? checkDate : yesterday);
+            while(true) {
+                const s = curr.toISOString().split("T")[0];
+                if(dates.includes(s)) {
+                    streak++;
+                    curr.setDate(curr.getDate() - 1);
+                } else {
+                    break;
+                }
+            }
+        }
+        
+        localStorage.setItem(STREAK_KEY, streak);
+        document.getElementById('streak-count').textContent = streak;
+    }
+
+    function loadStreak() {
+        recalculateStreak(getActiveDates());
+    }
+
+    function loadDailyStats() {
+        const todayStr = new Date().toDateString();
+        let stats = JSON.parse(localStorage.getItem(STATS_KEY));
+        if (!stats || stats.date !== todayStr) {
+            stats = { date: todayStr, correct: 0, wrong: 0 };
+            localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+        }
+        document.getElementById('score-correct').textContent = stats.correct;
+        document.getElementById('score-wrong').textContent = stats.wrong;
+    }
+
+    function updateStats(isCorrect) {
+        const todayStr = new Date().toDateString();
+        let stats = JSON.parse(localStorage.getItem(STATS_KEY));
+        if (!stats || stats.date !== todayStr) stats = { date: todayStr, correct: 0, wrong: 0 };
+
+        if (isCorrect) stats.correct++;
+        else stats.wrong++;
+
+        localStorage.setItem(STATS_KEY, JSON.stringify(stats));
+        document.getElementById('score-correct').textContent = stats.correct;
+        document.getElementById('score-wrong').textContent = stats.wrong;
+    }
+
+    /* --- Custom Calendar Modal --- */
+    function openCalendar() {
+        calDisplayDate = new Date(currentViewDate); // Open to currently viewed month
+        buildCalendar();
+        document.getElementById('calendar-modal').style.display = 'flex';
+    }
+    
+    function closeCalendar() {
+        document.getElementById('calendar-modal').style.display = 'none';
+    }
+
+    function changeCalMonth(offset) {
+        calDisplayDate.setMonth(calDisplayDate.getMonth() + offset);
+        buildCalendar();
+    }
+
+    function buildCalendar() {
+        const grid = document.getElementById('cal-grid');
+        grid.innerHTML = ''; // Clear
+        
+        const year = calDisplayDate.getFullYear();
+        const month = calDisplayDate.getMonth();
+        
+        // Set Header
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        document.getElementById('cal-month-year').textContent = `${monthNames[month]} ${year}`;
+
+        // Days of week header
+        const days = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+        days.forEach(d => {
+            const el = document.createElement('div');
+            el.className = 'cal-day-name';
+            el.textContent = d;
+            grid.appendChild(el);
+        });
+
+        // Date math
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        
+        // Get active dates formatting safely
+        const activeSet = new Set(getActiveDates());
+        
+        // Pad empty days
+        for(let i=0; i<firstDay; i++) {
+            const empty = document.createElement('div');
+            empty.className = 'cal-cell empty';
+            grid.appendChild(empty);
+        }
+
+        const todayStr = new Date().toISOString().split("T")[0];
+        const currentViewStr = currentViewDate.toISOString().split("T")[0];
+
+        // Fill days
+        for(let d=1; d<=daysInMonth; d++) {
+            const cell = document.createElement('div');
+            cell.className = 'cal-cell';
+            cell.textContent = d;
+
+            // Formatting date to match ISO string (YYYY-MM-DD) avoiding timezone shifts
+            const cellDate = new Date(Date.UTC(year, month, d));
+            const dateStr = cellDate.toISOString().split("T")[0];
+
+            if(activeSet.has(dateStr)) cell.classList.add('active-day');
+            if(dateStr === currentViewStr) cell.classList.add('selected-day');
+
+            // Prevent selecting future dates
+            if(cellDate > new Date()) {
+                cell.style.opacity = '0.3';
+                cell.style.cursor = 'not-allowed';
+            } else {
+                cell.onclick = () => {
+                    currentViewDate = new Date(year, month, d);
+                    renderContent();
+                    closeCalendar();
+                };
+            }
+            grid.appendChild(cell);
+        }
+    }
+
+    /* ----------------------------------------------------------------
+       QUIZ LOGIC
+    ---------------------------------------------------------------- */
+
+    function setupQuiz() {
+        const container = document.getElementById('quiz-options');
+        const feedback = document.getElementById('quiz-feedback');
+        const question = document.getElementById('quiz-question');
+        const nextBtn = document.getElementById('next-btn');
+        
+        container.innerHTML = '';
+        feedback.textContent = '';
+        nextBtn.style.display = 'none'; // Hide next button initially
+
+        const randomIndex = Math.floor(Math.random() * DB.words.length);
+        const correctWord = DB.words[randomIndex];
+        question.textContent = correctWord.mn;
+
+        let options = [correctWord];
+        let safety = 0;
+        while(options.length < 4 && safety < 100) {
+            let rnd = Math.floor(Math.random() * DB.words.length);
+            let candidate = DB.words[rnd];
+            if(!options.includes(candidate)) options.push(candidate);
+            safety++;
+        }
+        options.sort(() => Math.random() - 0.5);
+
+        options.forEach(opt => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-btn';
+            btn.textContent = opt.en; 
+            
+            btn.onclick = () => {
+                document.querySelectorAll('.quiz-btn').forEach(b => b.disabled = true);
+                
+                // Record activity for streak
+                recordActivity();
+
+                if(opt === correctWord) {
+                    btn.classList.add('correct');
+                    feedback.textContent = "Correct! 🎉 (Зөв!)";
+                    feedback.style.color = "var(--correct)";
+                    updateStats(true);
+                } else {
+                    btn.classList.add('wrong');
+                    feedback.textContent = `Incorrect. The answer is: ${correctWord.en}`;
+                    feedback.style.color = "var(--wrong)";
+                    Array.from(container.children).forEach(c => {
+                        if(c.textContent === correctWord.en) c.classList.add('correct');
+                    });
+                    updateStats(false);
+                }
+                
+                // Show Next Question button
+                nextBtn.style.display = 'inline-block';
+            };
+            container.appendChild(btn);
+        });
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+
+</script>
+</body>
+</html>
